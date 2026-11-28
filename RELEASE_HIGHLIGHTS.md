@@ -1,6 +1,4 @@
-- Update ThirdReality S420 firmware to `0.2.29`, using the shared Tater Linux Satellite `1.2.2` runtime pinned to its exact published commit.
-- Fix custom wake-model activation when startup and incoming settings trigger overlapping downloads. Give each download its own temporary file and publish only complete files; failed writes preserve the previous model.
-- Include the fix for custom microWakeWord, openWakeWord, NanoWakeWord, and wake-boundary model and bundle caches. Verify the new atomic-file helper is included in the firmware's runtime wheel.
-- Clarify setup and settings through Tater or the Home Assistant bridge, wake-boundary support, and recommended dual-detector wake confirmation.
-- Existing Tater S420 devices can install the signed OTA while preserving Wi-Fi, pairing, name, room, wake choices, and audio settings. First installation and recovery use the matching factory image.
-- Physical S420 verification of this update remains pending.
+- **S420 firmware 0.2.30** includes Linux Satellite **1.2.3**, pinned to its exact published source with verified archive and license checksums.
+- Ship the new child/teen/adult Hey Tater MWW/OWW/NanoWakeWord/boundary bundle and update the S420 legacy wake-word overlay to the same MWW weights and calibration.
+- Add negotiated version 3 wake-audio streaming with STT-first delivery, idle-only optional training audio, bounded transfers, cancellation on reconnect and legacy fallback.
+- Expand shared-runtime source/install and wheel checks to cover the wake-audio module, verifier priority and close-miss collection. Preserve the S420 hardware audio/AEC, controls, pairing and signed OTA behavior.

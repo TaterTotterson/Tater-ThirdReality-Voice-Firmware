@@ -6,6 +6,7 @@ import atexit
 import compileall
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -32,8 +33,19 @@ def source_version():
     return version[1]
 
 
-def prepare_runtime(destination, archive=None):
+def prepare_runtime(destination, archive=None, source=None):
     """Mirror the Buildroot source patches and S420 Python install overlays."""
+    if source is not None:
+        source = Path(source).resolve()
+        if not (source / "linux_voice_assistant/tater_native.py").is_file():
+            raise ValueError("Local source must be a Linux Satellite checkout")
+        if source == destination.resolve() or source in destination.resolve().parents:
+            raise ValueError("Local compatibility destination must be outside the source checkout")
+        if destination.exists() and any(destination.iterdir()):
+            raise ValueError("Local compatibility destination must be empty")
+        shutil.copytree(source, destination, dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns(".git", ".venv", "__pycache__", ".pytest_cache", "build", "dist", "*.egg-info"))
+        return adapt_runtime(destination)
     version = source_version()
     manifest = json.loads((FILES / "shared-runtime.json").read_text())
     if manifest["source_commit"] != version:
@@ -82,6 +94,11 @@ def prepare_runtime(destination, archive=None):
         ["tar", "-xzf", str(archive), "--strip-components=1", "-C", str(destination)],
         check=True,
     )
+    return adapt_runtime(destination)
+
+
+def adapt_runtime(destination):
+    """Apply only hardware adapters to an extracted or local shared source."""
     subprocess.run(
         [
             "bash",
@@ -122,7 +139,7 @@ def get_test_runtime():
     if _test_directory is None:
         _test_directory = tempfile.TemporaryDirectory(prefix="tater-s420-runtime-")
         atexit.register(_test_directory.cleanup)
-        prepare_runtime(Path(_test_directory.name))
+        prepare_runtime(Path(_test_directory.name), source=os.environ.get("TATER_SHARED_RUNTIME_SOURCE"))
     return Path(_test_directory.name) / "linux_voice_assistant"
 
 
@@ -146,14 +163,17 @@ def build_runtime_wheel(source):
         if len(wheels) != 1:
             raise ValueError("The shared runtime must produce exactly one wheel")
         with zipfile.ZipFile(wheels[0]) as wheel:
-            for name in (
+            names = [
                 "linux_voice_assistant/atomic_file.py",
                 "linux_voice_assistant/tater_native.py",
                 "linux_voice_assistant/wake_boundary.py",
                 "linux_voice_assistant/shared_features.py",
                 "linux_voice_assistant/tater_features.py",
                 "linux_voice_assistant/s420_audio.py",
-            ):
+            ]
+            if (source / "linux_voice_assistant/wake_audio_stream.py").is_file():
+                names.append("linux_voice_assistant/wake_audio_stream.py")
+            for name in names:
                 if name not in wheel.namelist():
                     raise ValueError(f"Runtime wheel is missing {name}")
 
@@ -235,6 +255,9 @@ def advance_source(version):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", nargs="?", type=Path)
+    parser.add_argument("--source", type=Path, help="test an unpublished shared checkout without changing production pins")
+    parser.add_argument("--destination", type=Path, help="keep the adapted source here for local Buildroot OVERRIDE_SRCDIR builds")
+    parser.add_argument("--require-wake-audio", action="store_true", help="require the negotiated TWA3 implementation")
     parser.add_argument(
         "--wheel",
         action="store_true",
@@ -252,10 +275,23 @@ def main():
             f"Advanced the shared runtime to {source_version()}. Run CI and hardware tests before release."
         )
         return
-    with tempfile.TemporaryDirectory(prefix="tater-s420-runtime-") as work:
-        prepare_runtime(Path(work), args.archive)
+    if args.destination and not args.source:
+        parser.error("--destination requires --source")
+    def check(destination):
+        module = prepare_runtime(destination, args.archive, args.source)
+        if args.require_wake_audio:
+            if not (module / "wake_audio_stream.py").is_file() or '"wake_audio_streaming_version": 3' not in (module / "tater_native.py").read_text():
+                raise ValueError("Shared source does not support TWA3 wake audio")
         if args.wheel:
-            build_runtime_wheel(Path(work))
+            build_runtime_wheel(destination)
+    if args.destination:
+        check(args.destination)
+    else:
+        with tempfile.TemporaryDirectory(prefix="tater-s420-runtime-") as work:
+            check(Path(work))
+    if args.source:
+        print("Local shared runtime applies and compiles with the S420 adapters; production source pin is unchanged.")
+        return
     print(
         f"Published shared runtime patches, installs and compiles for {source_version()}."
     )

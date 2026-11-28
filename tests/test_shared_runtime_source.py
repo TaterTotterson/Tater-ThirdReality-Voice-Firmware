@@ -53,6 +53,24 @@ class SharedRuntimeSourceTests(unittest.TestCase):
         self.assertIn("wake_preroll_end", (runtime / "tater_native.py").read_text())
         self.assertIn("Tater-Sendspin", (runtime / "sendspin.py").read_text())
 
+    def test_local_checkout_is_adapted_without_changing_production_provenance(self):
+        source = shared.os.environ.get("TATER_SHARED_RUNTIME_SOURCE")
+        if not source:
+            self.skipTest("set TATER_SHARED_RUNTIME_SOURCE for unpublished-runtime compatibility")
+        original = {path: path.read_bytes() for path in (
+            shared.PACKAGE / "tater-linux-satellite.mk",
+            shared.PACKAGE / "tater-linux-satellite.hash",
+            shared.FILES / "shared-runtime.json",
+        )}
+        runtime = shared.get_test_runtime()
+        self.assertTrue((runtime / "wake_audio_stream.py").is_file())
+        self.assertIn('"wake_audio_streaming_version": 3', (runtime / "tater_native.py").read_text())
+        self.assertIn("--s420-four-channel-device", (runtime / "__main__.py").read_text())
+        self.assertIn("Tater-Sendspin", (runtime / "sendspin.py").read_text())
+        self.assertFalse((shared.FILES / "wake_audio_stream.py").exists())
+        for path, contents in original.items():
+            self.assertEqual(path.read_bytes(), contents)
+
     def test_installed_atomic_writer_handles_overlapping_downloads(self):
         spec = importlib.util.spec_from_file_location(
             "s420_atomic_file", shared.get_test_runtime() / "atomic_file.py"

@@ -64,3 +64,28 @@ hardware adapter and installs the firmware subclass before validation and
 unit tests. `script/update_tater_linux_source.sh --update` checks a newer pin's
 patches and Python compilation, and restores the old pin if that fails. Run
 the full test suite and hardware tests before releasing an updated pin.
+
+## Shared wake audio rollout
+
+The shared Linux checkout now implements detection-anchored verification and
+optional wake/close-miss collection using one immutable recording on the paired
+WebSocket. TWA3 carries an explicit verification offset; STT is sent first,
+while trainer chunks wait for two seconds without voice, Sendspin, alarms,
+model downloads or OTA. The S420 adapter retains hardware AEC and its external
+Sendspin marker. Older controllers keep TWV1 verification; new collection needs
+a controller/bridge negotiating streaming version 3.
+
+The production source pin above predates this change. Publish the shared
+runtime first, run `script/update_tater_linux_source.sh --update`, then validate
+and release S420 firmware. No shared Python backport is stored in this repo.
+Before publication, test the actual checkout and hardware patch together:
+
+```sh
+python3 script/check_shared_runtime.py --source ../Tater-Linux-Voice-Assistant --require-wake-audio
+TATER_SHARED_RUNTIME_SOURCE=../Tater-Linux-Voice-Assistant python3 -m unittest discover -s tests
+```
+
+For a local Buildroot build, add `--destination /tmp/tater-s420-shared-source`
+and set `TATER_LINUX_SATELLITE_OVERRIDE_SRCDIR` to that prepared directory.
+The override is for development; production archives retain published SHA pins
+and verified checksums. Test on hardware before publishing an image.
