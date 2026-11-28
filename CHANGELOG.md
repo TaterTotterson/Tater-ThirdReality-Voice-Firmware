@@ -1,9 +1,10 @@
-# 0.2.30
+# 0.2.31
 
 - **S420 firmware 0.2.30** includes Linux Satellite **1.2.3**, pinned to its exact published source with verified archive and license checksums.
 - Ship the new child/teen/adult Hey Tater MWW/OWW/NanoWakeWord/boundary bundle and update the S420 legacy wake-word overlay to the same MWW weights and calibration.
 - Add negotiated version 3 wake-audio streaming with STT-first delivery, idle-only optional training audio, bounded transfers, cancellation on reconnect and legacy fallback.
 - Expand shared-runtime source/install and wheel checks to cover the wake-audio module, verifier priority and close-miss collection. Preserve the S420 hardware audio/AEC, controls, pairing and signed OTA behavior.
+- Fix firmware structure validation to accept the confidence-carrying wake fan-out call.
 
 # 0.2.29
 

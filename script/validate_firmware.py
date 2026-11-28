@@ -354,7 +354,7 @@ def main() -> int:
         require(f'"{capability}":' in tater_features or f'{capability}=True' in tater_features, f"Tater feature is missing: {capability}", errors)
     require(
         "submit_wake_audio(audio_chunk)" in runtime_main
-        and "resolve_wake_detection(activated)" in runtime_main,
+        and "resolve_wake_detection(activated, wake_score)" in runtime_main,
         "the one-stream MWW/OWW/NWW wake fan-out patch is incomplete",
         errors,
     )
