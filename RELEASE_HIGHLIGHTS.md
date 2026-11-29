@@ -1,5 +1,4 @@
-- **S420 firmware 0.2.31** includes Linux Satellite **1.2.3**, pinned to its exact published source with verified archive and license checksums.
-- Ship the new child/teen/adult Hey Tater MWW/OWW/NanoWakeWord/boundary bundle and update the S420 legacy wake-word overlay to the same MWW weights and calibration.
-- Add negotiated version 3 wake-audio streaming with STT-first delivery, idle-only optional training audio, bounded transfers, cancellation on reconnect and legacy fallback.
-- Expand shared-runtime source/install and wheel checks to cover the wake-audio module, verifier priority and close-miss collection. Preserve the S420 hardware audio/AEC, controls, pairing and signed OTA behavior.
-- Fix firmware structure validation for the wake fan-out call that now carries MWW confidence.
+- **S420 firmware 0.2.32** uses Linux Satellite **1.2.4**, pinned to its published source with verified archive and license checksums.
+- Restore opt-in continuous Bluetooth advertisement scanning, off by default, through updated Tater and Home Assistant bridge controllers. Support global defaults and per-satellite overrides, pause for voice activity and preserve manual discovery, active GATT links and saved bonds.
+- Keep Tater room presence and movement tracking removed. Preserve the current wake models and wake-audio streaming, S420 hardware audio/AEC, controls, pairing, provisioning and signed OTA behavior.
+- Physical Bluetooth coverage and voice-latency testing remain pending.

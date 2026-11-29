@@ -21,6 +21,14 @@ with 256 MB RAM and 512 MB NAND. It belongs in the same broad embedded-Linux
 satellite category, but it requires ThirdReality's kernel, bootloader, device
 tree, audio routing, LEDs, and recovery image format.
 
+Continuous Bluetooth scanning is **off by default**. In Tater's global satellite
+settings or the Home Assistant bridge's Voice Defaults, enable **Continuous
+Bluetooth scanning** to receive ongoing BLE sensor broadcasts. Each capable
+satellite can choose **Use global setting**, **On**, or **Off**. Scanning pauses
+during voice activity. Turning it off preserves active GATT connections and
+manual discovery. This does not restore Tater room presence or movement tracking;
+HA integrations can consume the forwarded advertisements independently.
+
 ## Architecture
 
 ```text
@@ -28,7 +36,7 @@ ThirdReality Amlogic BSP / Buildroot
 ├── Tater Linux Satellite (pinned Git commit)
 │   ├── local Hey Tater wake word and playback-reference AEC
 │   ├── outbound authenticated Tater WebSocket
-│   ├── on-demand BLE discovery and GATT proxy
+│   ├── on-demand BLE discovery, opt-in continuous listening and GATT proxy
 │   ├── timers, live settings, and signed OTA
 │   └── localhost hardware API
 ├── Official Sendspin Linux player

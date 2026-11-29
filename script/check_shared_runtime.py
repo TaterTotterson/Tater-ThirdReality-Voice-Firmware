@@ -98,7 +98,7 @@ def prepare_runtime(destination, archive=None, source=None):
 
 
 def adapt_runtime(destination):
-    """Apply only hardware adapters to an extracted or local shared source."""
+    """Apply reviewed package patches and hardware adapters to shared source."""
     subprocess.run(
         [
             "bash",

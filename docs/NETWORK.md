@@ -52,7 +52,7 @@ Build-time source and dependency downloads are not device runtime traffic.
   Wi-Fi and Tater credentials locally, then reboots into station mode.
 
 The production image includes the official Sendspin player and Avahi mDNS
-advertising, plus BlueZ/Bleak for the on-demand Bluetooth GATT proxy. The radio
+advertising, plus BlueZ/Bleak for the Bluetooth GATT proxy with opt-in continuous scanning. The radio
 stays off until requested discovery or a device operation; no room presence
 observer runs in the background. Discovery and active GATT traffic use only the
 authenticated Tater or HA bridge connection. Bonds persist under `/data/conf`;

@@ -1,3 +1,12 @@
+# 0.2.32
+
+- Restore opt-in continuous Bluetooth advertisement scanning, off by default,
+  with voice-activity pauses and preserved manual discovery/GATT connections.
+- Update to Linux Satellite 1.2.4 at its published source revision and verified
+  archive checksum. Keep the existing wake models, S420 hardware audio/AEC,
+  pairing, provisioning and signed OTA behavior. Physical BLE/voice testing
+  remains pending.
+
 # 0.2.31
 
 - **S420 firmware 0.2.30** includes Linux Satellite **1.2.3**, pinned to its exact published source with verified archive and license checksums.

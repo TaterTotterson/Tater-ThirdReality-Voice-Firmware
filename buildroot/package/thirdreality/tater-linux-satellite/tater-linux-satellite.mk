@@ -6,8 +6,8 @@
 
 # Keep this immutable. Review hardware compatibility before advancing it.
 # Shared wake/audio/native features come directly from this published revision;
-# 0001 contains only S420 hardware and firmware packaging changes.
-TATER_LINUX_SATELLITE_VERSION = fa49d8f9710fd347180ca62e9dbf86935b199b9a
+# 0001/0002 contain only S420 hardware and firmware packaging changes.
+TATER_LINUX_SATELLITE_VERSION = be2927a888d052ccf7af1c8c794dea24f3803d93
 TATER_LINUX_SATELLITE_SITE = $(call github,TaterTotterson,Tater-Linux-Satellite,$(TATER_LINUX_SATELLITE_VERSION))
 TATER_LINUX_SATELLITE_LICENSE = Apache-2.0
 TATER_LINUX_SATELLITE_LICENSE_FILES = LICENSE.md
